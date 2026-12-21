@@ -967,14 +967,10 @@ export function RSCHydratedRouter({
         imports: [],
       },
     },
-    routeDiscovery:
-      payload.routeDiscovery.mode === "initial"
-        ? { mode: "initial", manifestPath: defaultManifestPath }
-        : {
-            mode: "lazy",
-            manifestPath:
-              payload.routeDiscovery.manifestPath || defaultManifestPath,
-          },
+    routeDiscovery: {
+      mode: payload.routeDiscovery.mode,
+      manifestPath: defaultManifestPath,
+    },
     routeModules,
   };
 

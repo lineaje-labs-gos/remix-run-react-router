@@ -571,7 +571,6 @@ export type LoadServerActionFunction = (id: string) => Promise<Function>;
 export type RouteDiscovery =
   | {
       mode: "lazy";
-      manifestPath?: string | undefined;
     }
   | {
       mode: "initial";
@@ -654,6 +653,8 @@ export type RouteDiscovery =
  * that should be created per request, to be passed to [`action`](../../start/data/route-object#action)s,
  * [`loader`](../../start/data/route-object#loader)s and [middleware](../../how-to/middleware).
  * @param opts.routeDiscovery The route discovery configuration, used to determine how the router should discover new routes during navigations.
+ * `{ mode: "lazy" }` (the default) discovers routes as the user navigates, and
+ * `{ mode: "initial" }` sends every route with the initial document.
  * @param opts.routes Your {@link unstable_RSCRouteConfigEntry | route definitions}.
  * @returns A [`Response`](https://developer.mozilla.org/en-US/docs/Web/API/Response)
  * that contains the [RSC](https://react.dev/reference/rsc/server-components)

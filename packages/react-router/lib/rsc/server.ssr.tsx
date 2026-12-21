@@ -677,14 +677,10 @@ export function RSCStaticRouter({ getPayload, nonce }: RSCStaticRouterProps) {
         imports: [],
       },
     },
-    routeDiscovery:
-      payload.routeDiscovery.mode === "initial"
-        ? { mode: "initial", manifestPath: defaultManifestPath }
-        : {
-            mode: "lazy",
-            manifestPath:
-              payload.routeDiscovery.manifestPath || defaultManifestPath,
-          },
+    routeDiscovery: {
+      mode: payload.routeDiscovery.mode,
+      manifestPath: defaultManifestPath,
+    },
     routeModules: createRSCRouteModules(payload),
     nonce,
   };

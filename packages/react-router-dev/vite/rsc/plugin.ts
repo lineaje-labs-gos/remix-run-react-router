@@ -174,6 +174,13 @@ export function reactRouterRSCVitePlugin(): Vite.PluginOption[] {
             if (userConfig.ssr === "unstable_api-only") {
               errors.push('ssr: "unstable_api-only"');
             }
+            // RSC requests the manifest from `<path>.manifest` URLs
+            if (
+              userConfig.routeDiscovery?.mode === "lazy" &&
+              userConfig.routeDiscovery.manifestPath != null
+            ) {
+              errors.push("routeDiscovery.manifestPath");
+            }
             if (errors.length) {
               return `RSC Framework Mode does not currently support the following React Router config:\n${errors.map((x) => ` - ${x}`).join("\n")}\n`;
             }
@@ -633,13 +640,12 @@ export function reactRouterRSCVitePlugin(): Vite.PluginOption[] {
       },
       load(id) {
         if (id === virtual.routeDiscovery.resolvedId) {
-          return `export default ${JSON.stringify(
-            config.ssr === false
-              ? {
-                  mode: "initial",
-                }
-              : (config.routeDiscovery ?? { mode: "lazy" }),
-          )};`;
+          return `export default ${JSON.stringify({
+            mode:
+              config.ssr === false
+                ? "initial"
+                : (config.routeDiscovery?.mode ?? "lazy"),
+          })};`;
         }
       },
     },

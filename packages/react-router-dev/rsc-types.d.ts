@@ -40,7 +40,6 @@ declare module "virtual:react-router/unstable_rsc/route-discovery" {
       }
     | {
         mode: "lazy";
-        manifestPath?: string;
       };
   export default routeDiscovery;
 }
