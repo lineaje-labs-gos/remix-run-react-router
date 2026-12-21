@@ -1062,15 +1062,11 @@ async function processServerAction(
       // the rejected promise
     }
 
-    let maybeFormData = actionArgs.length === 1 ? actionArgs[0] : actionArgs[1];
-    let formData =
-      maybeFormData &&
-      typeof maybeFormData === "object" &&
-      maybeFormData instanceof FormData
-        ? maybeFormData
-        : null;
-
-    let skipRevalidation = formData?.has("$SKIP_REVALIDATION") ?? false;
+    // The `FormData` can be at any position: bound arguments and
+    // `useActionState`'s previous state come before it
+    let skipRevalidation = actionArgs.some(
+      (arg) => arg instanceof FormData && arg.has("$SKIP_REVALIDATION"),
+    );
 
     return {
       actionResult,
