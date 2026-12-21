@@ -1057,8 +1057,9 @@ async function processServerAction(
       if (isResponse(error)) {
         return error;
       }
-      // The error is propagated to the client through the result promise in the stream
-      onError?.(error);
+      // The error is propagated to the client through the result promise in
+      // the stream, and the renderer reports it to `onError` when it encodes
+      // the rejected promise
     }
 
     let maybeFormData = actionArgs.length === 1 ? actionArgs[0] : actionArgs[1];
@@ -1224,7 +1225,18 @@ async function generateRenderResponse(
   let encodeResponse = generateResponse;
   generateResponse = (match, options) => {
     ctx.headers.locked = true;
-    return encodeResponse(match, options);
+    return encodeResponse(match, {
+      ...options,
+      // Errors thrown while rendering server components, and promises in the
+      // payload that reject (such as a Server Function's result), only reach
+      // the renderer's `onError`. Redirects and `Response`s are encoded into a
+      // digest instead of being reported.
+      onError(error) {
+        let digest = options.onError(error);
+        if (digest === undefined) onError?.(error);
+        return digest;
+      },
+    });
   };
   // React Router's responses for the route get the staged headers, including
   // the error responses it renders

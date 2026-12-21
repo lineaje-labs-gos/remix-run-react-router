@@ -65,6 +65,15 @@ test.describe("RSC Framework: server error logging", () => {
             throw new Error("SSR_RENDER_ERROR_MESSAGE");
           }
         `,
+        "app/routes/server-component-error.tsx": js`
+          export function ServerComponent() {
+            throw new Error("SERVER_COMPONENT_ERROR_MESSAGE");
+          }
+
+          export function ErrorBoundary() {
+            return <h1>CUSTOM_ERROR_BOUNDARY</h1>;
+          }
+        `,
         "app/routes/resource-error.tsx": js`
           export function loader() {
             throw new Error("RESOURCE_ERROR_MESSAGE");
@@ -114,6 +123,13 @@ test.describe("RSC Framework: server error logging", () => {
     expect(response.status).toBe(500);
     expect(await response.text()).toContain("Application Error");
     expectLoggedOnce("SSR_RENDER_ERROR_MESSAGE");
+  });
+
+  test("logs errors thrown while rendering server components", async () => {
+    let response = await fixture.requestDocument("/server-component-error");
+    expect(response.status).toBe(500);
+    expect(await response.text()).toContain("CUSTOM_ERROR_BOUNDARY");
+    expectLoggedOnce("SERVER_COMPONENT_ERROR_MESSAGE");
   });
 
   test("logs errors thrown from resource routes", async () => {
